@@ -1396,6 +1396,32 @@ describe('url-parse', function () {
       assume(data.protocol).equals('file:');
       assume(data.origin).equals('null');
     });
+
+    it('updates protocol, host, hostname, port, origin, and href when origin changes', function () {
+      var data = parse('http://example.com:8080/path?foo=bar#hash');
+
+      assume(data.set('origin', 'https://OTHER.ORG:9443/ignored?x=1#y')).equals(data);
+      assume(data.protocol).equals('https:');
+      assume(data.slashes).equals(true);
+      assume(data.hostname).equals('other.org');
+      assume(data.port).equals('9443');
+      assume(data.host).equals('other.org:9443');
+      assume(data.origin).equals('https://other.org:9443');
+      assume(data.pathname).equals('/path');
+      assume(data.query).equals('?foo=bar');
+      assume(data.hash).equals('#hash');
+      assume(data.href).equals('https://other.org:9443/path?foo=bar#hash');
+
+      data.set('origin', 'https://example.org:443');
+      assume(data.port).equals('');
+      assume(data.host).equals('example.org');
+      assume(data.origin).equals('https://example.org');
+      assume(data.href).equals('https://example.org/path?foo=bar#hash');
+
+      data.set('origin', 'null');
+      assume(data.origin).equals('https://example.org');
+      assume(data.href).equals('https://example.org/path?foo=bar#hash');
+    });
   });
 
   describe('fuzzy', function () {
