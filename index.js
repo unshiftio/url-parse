@@ -505,6 +505,20 @@ function set(part, value, fn) {
       url.slashes = !fn;
       break;
 
+    case 'origin':
+      if ('string' === typeof value && value.length) {
+        var parsedOrigin = new Url(value, {});
+
+        if (parsedOrigin.origin !== 'null') {
+          url.protocol = parsedOrigin.protocol;
+          url.slashes = parsedOrigin.slashes;
+          url.hostname = parsedOrigin.hostname;
+          url.port = parsedOrigin.port;
+          url.host = parsedOrigin.host;
+        }
+      }
+      break;
+
     case 'pathname':
     case 'hash':
       if (value && !fn) {
